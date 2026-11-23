@@ -1,0 +1,225 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: LabVisor - catalogo de instrumentos y reconocimiento por imagen
+
+Parameters:
+  CognitoPrefix:
+    Type: String
+    AllowedPattern: '[a-z0-9][a-z0-9-]{1,61}[a-z0-9]'
+    Description: Prefijo de dominio de Cognito, unico en la region
+  CustomModelDeploymentArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^arn:aws:bedrock:us-east-1:[0-9]{12}:custom-model-deployment/[a-zA-Z0-9-]+$'
+    Description: ARN del despliegue bajo demanda de Bedrock en us-east-1
+Conditions:
+  UseCustomModel: !Not [!Equals [!Ref CustomModelDeploymentArn, '']]
+Resources:
+  WebBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  WebAccess:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-web'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        DefaultRootObject: index.html
+        Origins:
+          - Id: web
+            DomainName: !GetAtt WebBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt WebAccess.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+        DefaultCacheBehavior:
+          TargetOriginId: web
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+          ResponseHeadersPolicyId: 67f7725c-6f97-4210-82d7-5512b31e9d03
+        PriceClass: PriceClass_100
+        ViewerCertificate:
+          CloudFrontDefaultCertificate: true
+
+  WebPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref WebBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub '${WebBucket.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+
+  Users:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolTier: LITE
+      UsernameAttributes: [email]
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true
+      AutoVerifiedAttributes: [email]
+
+  UserDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      Domain: !Ref CognitoPrefix
+      UserPoolId: !Ref Users
+      ManagedLoginVersion: 1
+
+  Scope:
+    Type: AWS::Cognito::UserPoolResourceServer
+    Properties:
+      Identifier: labvisor
+      Name: LabVisor
+      UserPoolId: !Ref Users
+      Scopes:
+        - ScopeName: analizar
+          ScopeDescription: Analizar fotos de instrumentos
+
+  BrowserClient:
+    Type: AWS::Cognito::UserPoolClient
+    DependsOn: Scope
+    Properties:
+      UserPoolId: !Ref Users
+      GenerateSecret: false
+      SupportedIdentityProviders: [COGNITO]
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [code]
+      AllowedOAuthScopes: [openid, labvisor/analizar]
+      CallbackURLs:
+        - !Sub 'https://${Distribution.DomainName}/'
+      LogoutURLs:
+        - !Sub 'https://${Distribution.DomainName}/'
+      PreventUserExistenceErrors: ENABLED
+      AccessTokenValidity: 30
+      TokenValidityUnits:
+        AccessToken: minutes
+
+  Catalog:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      AttributeDefinitions:
+        - AttributeName: instrumento_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: instrumento_id
+          KeyType: HASH
+      BillingMode: PROVISIONED
+      ProvisionedThroughput:
+        ReadCapacityUnits: 2
+        WriteCapacityUnits: 1
+
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: '$default'
+      CorsConfiguration:
+        AllowOrigins:
+          - !Sub 'https://${Distribution.DomainName}'
+        AllowHeaders: [authorization, content-type]
+        AllowMethods: [GET, POST, OPTIONS]
+      RouteSettings:
+        'POST /analizar':
+          ThrottlingBurstLimit: 2
+          ThrottlingRateLimit: 1
+        'GET /catalogo':
+          ThrottlingBurstLimit: 5
+          ThrottlingRateLimit: 3
+      Auth:
+        Authorizers:
+          Students:
+            IdentitySource: '$request.header.Authorization'
+            JwtConfiguration:
+              issuer: !Sub 'https://cognito-idp.${AWS::Region}.amazonaws.com/${Users}'
+              audience: [!Ref BrowserClient]
+
+  Scanner:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: api/
+      Handler: app.lambda_handler
+      Runtime: python3.12
+      MemorySize: 256
+      Timeout: 20
+      Environment:
+        Variables:
+          CATALOG_TABLE: !Ref Catalog
+          LAB_MODELO: !If [UseCustomModel, !Ref CustomModelDeploymentArn, 'amazon.nova-lite-v1:0']
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: dynamodb:GetItem
+              Resource: !GetAtt Catalog.Arn
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: !If
+                - UseCustomModel
+                - !Ref CustomModelDeploymentArn
+                - !Sub 'arn:${AWS::Partition}:bedrock:us-east-1::foundation-model/amazon.nova-lite-v1:0'
+      Events:
+        Catalogo:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /catalogo
+            Method: GET
+        Analizar:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /analizar
+            Method: POST
+            Auth:
+              Authorizer: Students
+              AuthorizationScopes: [labvisor/analizar]
+
+  ScannerLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${Scanner}'
+      RetentionInDays: 7
+
+Outputs:
+  Sitio:
+    Value: !Sub 'https://${Distribution.DomainName}/'
+  Bucket:
+    Value: !Ref WebBucket
+  ApiUrl:
+    Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.amazonaws.com'
+  CognitoUrl:
+    Value: !Sub 'https://${UserDomain}.auth.${AWS::Region}.amazoncognito.com'
+  UserPool:
+    Value: !Ref Users
+  ClientId:
+    Value: !Ref BrowserClient
+  Tabla:
+    Value: !Ref Catalog

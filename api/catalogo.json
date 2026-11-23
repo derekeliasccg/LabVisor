@@ -1,0 +1,8 @@
+[
+  {"instrumento_id":"tubo_ensayo","nombre":"Tubo de ensayo","categoria":"Cristalería de contención","uso":"Contener y observar pequeñas muestras.","foto":"01"},
+  {"instrumento_id":"matraz_erlenmeyer","nombre":"Matraz Erlenmeyer","categoria":"Cristalería de contención y mezcla","uso":"Contener y mezclar líquidos. Su cuello estrecho facilita la agitación manual.","foto":"08"},
+  {"instrumento_id":"refractometro","nombre":"Refractómetro digital","categoria":"Medición óptico-electrónica","uso":"Medir el índice de refracción o mostrar una escala derivada, según el modelo.","foto":"10"},
+  {"instrumento_id":"vaso_precipitados","nombre":"Vaso de precipitados","categoria":"Cristalería de contención","uso":"Contener, mezclar y trasvasar líquidos.","foto":"18"},
+  {"instrumento_id":"matraz_aforado","nombre":"Matraz aforado","categoria":"Cristalería volumétrica","uso":"Preparar soluciones a un volumen definido por su marca de aforo.","foto":"30"},
+  {"instrumento_id":"mortero","nombre":"Mortero de porcelana","categoria":"Preparación de muestras","uso":"Triturar materiales sólidos con el pistilo.","foto":"33"}
+]

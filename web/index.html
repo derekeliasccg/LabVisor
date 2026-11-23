@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LabVisor | Instrumentos de laboratorio</title>
+  <link rel="stylesheet" href="estilo.css">
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="ancho barra">
+      <a class="marca" href="#inicio">LabVisor</a>
+      <nav aria-label="Navegación principal">
+        <a href="#escaner">Escáner</a>
+        <a href="#catalogo">Catálogo</a>
+        <button id="sesion" type="button" hidden>Iniciar sesión</button>
+      </nav>
+    </div>
+  </header>
+  <main id="inicio" class="ancho">
+    <section class="principal" id="escaner">
+      <div>
+        <p class="contexto">Guía de laboratorio</p>
+        <h1>Identifica el instrumento que tienes delante.</h1>
+        <p class="intro">Toma una foto con un solo instrumento en el centro o explora el catálogo para consultar su función.</p>
+      </div>
+      <div class="panel">
+        <h2>Escanear instrumento</h2>
+        <p id="modo" class="modo"></p>
+        <label id="selector-modo" hidden>Modo de análisis
+          <select id="modo-analisis">
+            <option value="analizar">Solo la foto seleccionada</option>
+            <option value="analizar-con-referencias">Foto seleccionada y seis referencias</option>
+          </select>
+        </label>
+        <div class="visor">
+          <p id="indicacion">Selecciona una foto JPEG o PNG.</p>
+          <img id="vista" alt="Foto seleccionada para análisis" hidden>
+          <video id="camara" muted playsinline autoplay hidden></video>
+        </div>
+        <div class="acciones">
+          <label class="boton" for="archivo">Cargar foto</label>
+          <input id="archivo" type="file" accept="image/jpeg,image/png" class="visual-oculto">
+          <button type="button" id="abrir-camara">Usar cámara</button>
+          <button type="button" id="capturar" hidden>Tomar foto</button>
+          <button type="button" id="analizar" disabled>Analizar</button>
+        </div>
+        <p id="estado" role="status"></p>
+        <article id="resultado" hidden></article>
+      </div>
+    </section>
+    <section id="catalogo" class="catalogo">
+      <div class="cabecera-catalogo">
+        <h2>Catálogo de instrumentos</h2>
+        <label>Buscar por nombre <input id="buscar" type="search" placeholder="Ej. matraz"></label>
+      </div>
+      <p id="estado-catalogo" role="status"></p>
+      <div id="fichas" class="fichas"></div>
+    </section>
+  </main>
+</body>
+</html>
