@@ -2,6 +2,8 @@
 
 Aplicación para identificar seis instrumentos de laboratorio con una foto. Usa el catálogo y las imágenes de referencia del documento «clasifi herramientas.docx». Nova Lite en Amazon Bedrock devuelve un identificador. LabVisor recupera el nombre y la ficha de su catálogo. Las descripciones de uso son borradores que puede revisar el laboratorio.
 
+Cuando se reconoce un instrumento, el escáner abre su guía con usos habituales, pasos de uso y detalles para estudiantes. En el catálogo, **Ver guía** abre la misma ficha, incluso en vista previa local.
+
 ## Probar en Windows
 
 Abre PowerShell en la carpeta que contiene `local.py`. Para abrir el sitio y el catálogo sin consultar AWS:
@@ -44,7 +46,7 @@ python publicar.py
 
 Cuando SAM solicite `CognitoPrefix`, escoge un prefijo único en la región. El script de publicación inserta las fichas que falten en DynamoDB, sube el sitio a S3 e imprime su URL de CloudFront. Después, crea tu usuario de prueba desde el grupo de usuarios de Cognito. El catálogo es público. El análisis en la web desplegada requiere un usuario invitado.
 
-Las fichas del catálogo general salen del JSON empaquetado. Para un reconocimiento en AWS, Lambda consulta la ficha en DynamoDB y usa el JSON si esa consulta falla. Actualiza ambos orígenes si editas una ficha publicada.
+Las fichas del catálogo general y el contenido de las guías salen de `api/catalogo.json`. Para publicar un cambio en los textos de las guías, vuelve a desplegar la Lambda con SAM. En un reconocimiento en AWS, Lambda consulta DynamoDB para recuperar los demás campos de la ficha y usa el JSON si esa consulta falla.
 
 La Lambda usa un permiso limitado al modelo `amazon.nova-lite-v1:0`. Registra códigos de error en CloudWatch. Las fotos de cada escaneo viajan a la API y a Bedrock y la aplicación no las guarda. Para retirar el stack, conserva los datos necesarios, vacía el bucket del sitio y ejecuta `sam delete`.
 

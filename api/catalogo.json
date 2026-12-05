@@ -1,8 +1,56 @@
 [
-  {"instrumento_id":"tubo_ensayo","nombre":"Tubo de ensayo","categoria":"Cristalería de contención","uso":"Contener y observar pequeñas muestras.","foto":"01"},
-  {"instrumento_id":"matraz_erlenmeyer","nombre":"Matraz Erlenmeyer","categoria":"Cristalería de contención y mezcla","uso":"Contener y mezclar líquidos. Su cuello estrecho facilita la agitación manual.","foto":"08"},
-  {"instrumento_id":"refractometro","nombre":"Refractómetro digital","categoria":"Medición óptico-electrónica","uso":"Medir el índice de refracción o mostrar una escala derivada, según el modelo.","foto":"10"},
-  {"instrumento_id":"vaso_precipitados","nombre":"Vaso de precipitados","categoria":"Cristalería de contención","uso":"Contener, mezclar y trasvasar líquidos.","foto":"18"},
-  {"instrumento_id":"matraz_aforado","nombre":"Matraz aforado","categoria":"Cristalería volumétrica","uso":"Preparar soluciones a un volumen definido por su marca de aforo.","foto":"30"},
-  {"instrumento_id":"mortero","nombre":"Mortero de porcelana","categoria":"Preparación de muestras","uso":"Triturar materiales sólidos con el pistilo.","foto":"33"}
+  {
+    "instrumento_id": "tubo_ensayo",
+    "nombre": "Tubo de ensayo",
+    "categoria": "Cristalería de contención",
+    "uso": "Contener, mezclar y observar pequeñas muestras. Es útil para comparar cambios de color o la formación de un precipitado.",
+    "como_se_usa": "Coloca el tubo en una gradilla, añade una pequeña cantidad de muestra y etiqueta el tubo antes de empezar. Para mezclar, sujétalo y agítalo suavemente.",
+    "detalle_estudiante": "El fondo redondeado facilita observar sedimentos, pero exige apoyarlo en una gradilla. Si el protocolo permite calentarlo, usa una pinza y orienta la boca lejos de las personas.",
+    "foto": "01"
+  },
+  {
+    "instrumento_id": "matraz_erlenmeyer",
+    "nombre": "Matraz Erlenmeyer",
+    "categoria": "Cristalería de contención y mezcla",
+    "uso": "Mezclar soluciones por agitación y recibir la muestra en una titulación. El cuerpo cónico reduce las salpicaduras al agitar.",
+    "como_se_usa": "Añade los líquidos dejando espacio libre en el matraz. Sujétalo por el cuello y muévelo con un giro suave. En una titulación, agita mientras añades el reactivo de la bureta.",
+    "detalle_estudiante": "Reconócelo por su base ancha y cuello estrecho. Si tiene graduaciones, úsalas como referencia aproximada. Para medir un volumen con precisión se requiere material volumétrico adecuado.",
+    "foto": "08"
+  },
+  {
+    "instrumento_id": "refractometro",
+    "nombre": "Refractómetro digital",
+    "categoria": "Medición óptico-electrónica",
+    "uso": "Medir el índice de refracción o una escala derivada, según el modelo. Un equipo con escala °Brix puede estimar los sólidos solubles de un jugo.",
+    "como_se_usa": "Limpia la superficie de medición y verifica la calibración según el manual. Aplica la cantidad de muestra indicada y realiza la lectura en la escala del equipo. Limpia la superficie al terminar.",
+    "detalle_estudiante": "Anota la escala y considera la temperatura según el manual. En una mezcla compleja, una lectura en °Brix resulta de la respuesta óptica de los solutos presentes.",
+    "foto": "10"
+  },
+  {
+    "instrumento_id": "vaso_precipitados",
+    "nombre": "Vaso de precipitados",
+    "categoria": "Cristalería de contención",
+    "uso": "Contener, mezclar y trasvasar líquidos. Se usa, por ejemplo, para disolver un sólido antes de transferir la solución a otro recipiente.",
+    "como_se_usa": "Colócalo en una superficie estable, añade el líquido y mezcla con una varilla cuando corresponda. Para trasvasar, vierte lentamente por el pico.",
+    "detalle_estudiante": "Es cilíndrico, de boca ancha y suele tener pico vertedor. Sus marcas indican volúmenes aproximados. Si se requiere calentarlo, verifica que el material sea apto para el método indicado.",
+    "foto": "18"
+  },
+  {
+    "instrumento_id": "matraz_aforado",
+    "nombre": "Matraz aforado",
+    "categoria": "Cristalería volumétrica",
+    "uso": "Preparar una solución a un volumen final definido. Se usa para preparar soluciones de concentración conocida y realizar diluciones.",
+    "como_se_usa": "Transfiere la disolución y añade disolvente hasta cerca de la marca. Completa gota a gota, con la marca a la altura de los ojos y, para una solución acuosa con menisco cóncavo, alinea su punto inferior con la marca. Tapa e invierte varias veces para homogeneizar.",
+    "detalle_estudiante": "La línea del cuello corresponde al volumen total indicado en el matraz y a su temperatura de calibración. Si la solución se calentó durante la preparación, deja que alcance la temperatura indicada por el protocolo antes de enrasar.",
+    "foto": "30"
+  },
+  {
+    "instrumento_id": "mortero",
+    "nombre": "Mortero de porcelana",
+    "categoria": "Preparación de muestras",
+    "uso": "Triturar sólidos, reducir el tamaño de sus partículas y homogeneizar una muestra antes de analizarla.",
+    "como_se_usa": "Coloca una porción pequeña de muestra en el cuenco. Presiona y muévela con el pistilo en círculos hasta alcanzar la textura requerida. Transfiere la muestra y limpia el cuenco y el pistilo.",
+    "detalle_estudiante": "La pieza que se sostiene con la mano se llama pistilo. Usa el material de mortero que indique el protocolo y limpia ambas piezas entre muestras para evitar contaminación cruzada.",
+    "foto": "33"
+  }
 ]

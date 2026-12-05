@@ -111,7 +111,10 @@ def analizar(evento, modo, referencias=()):
     if tabla := os.environ.get('CATALOG_TABLE'):
         try:
             catalogo = boto3.resource('dynamodb', config=config)
-            ficha = catalogo.Table(tabla).get_item(Key={'instrumento_id': etiqueta}).get('Item') or ficha
+            ficha_publicada = catalogo.Table(tabla).get_item(Key={'instrumento_id': etiqueta}).get('Item') or {}
+            for campo in ('uso', 'como_se_usa', 'detalle_estudiante'):
+                ficha_publicada.pop(campo, None)
+            ficha = {**ficha, **ficha_publicada}
         except (BotoCoreError, ClientError):
             LOGGER.warning('No se pudo obtener la ficha desde DynamoDB.')
     return respuesta(200, {'estado': 'identificado', 'ficha': ficha})

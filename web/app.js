@@ -11,6 +11,7 @@ const iniciar = async () => {
   const sesion = porId('sesion');
   const resultado = porId('resultado');
   const buscar = porId('buscar');
+  const guia = porId('guia');
   const redirectUri = location.origin + '/';
   let foto;
   let revisionFoto = 0;
@@ -200,9 +201,13 @@ const iniciar = async () => {
       }
       if (!respuesta.ok) throw new Error(datos.mensaje || 'No se pudo analizar la foto.');
       if (datos.estado === 'identificado') {
-        resultado.replaceChildren(contenidoFicha(datos.ficha));
+        const abrirFicha = botonGuia(datos.ficha, 'Volver a abrir la guía');
+        resultado.replaceChildren(contenidoFicha(datos.ficha), abrirFicha);
         resultado.hidden = false;
-        estado.textContent = modoUsado + ' · Instrumento identificado por Nova Lite.';
+        estado.textContent = modoUsado + ' · ' + datos.ficha.nombre;
+        // Give the dialog a stable focus target to restore after analysis.
+        abrirFicha.focus();
+        mostrarGuia(datos.ficha);
       } else if (datos.estado === 'vista_previa') {
         estado.textContent = 'La foto llegó a la API local. El modo de vista previa no consulta Bedrock.';
       } else {
@@ -214,6 +219,39 @@ const iniciar = async () => {
       if (foto === seleccion) analizar.disabled = !foto;
     }
   });
+
+  function mostrarGuia(ficha) {
+    porId('guia-titulo').textContent = ficha.nombre;
+    porId('guia-categoria').textContent = ficha.categoria;
+    const imagen = porId('guia-foto');
+    imagen.hidden = !/^\d{2}$/.test(ficha.foto);
+    if (!imagen.hidden) imagen.src = 'fotos/' + ficha.foto + '.jpg';
+    const secciones = [
+      ['Usos habituales', ficha.uso],
+      ['Cómo se usa', ficha.como_se_usa],
+      ['Qué debes saber', ficha.detalle_estudiante],
+    ];
+    porId('guia-detalles').replaceChildren(...secciones.filter(([, texto]) => texto).map(([titulo, texto]) => {
+      const seccion = document.createElement('section');
+      const encabezado = document.createElement('h3');
+      encabezado.textContent = titulo;
+      const parrafo = document.createElement('p');
+      parrafo.textContent = texto;
+      seccion.append(encabezado, parrafo);
+      return seccion;
+    }));
+    guia.showModal();
+  }
+
+  function botonGuia(ficha, etiqueta) {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'boton-guia';
+    boton.textContent = etiqueta;
+    boton.setAttribute('aria-label', etiqueta + ' de ' + ficha.nombre);
+    boton.addEventListener('click', () => mostrarGuia(ficha));
+    return boton;
+  }
 
   function contenidoFicha(ficha) {
     const contenido = document.createElement('div');
@@ -242,7 +280,9 @@ const iniciar = async () => {
         img.loading = 'lazy';
         tarjeta.append(img);
       }
-      tarjeta.append(contenidoFicha(ficha));
+      const contenido = contenidoFicha(ficha);
+      contenido.append(botonGuia(ficha, 'Ver guía'));
+      tarjeta.append(contenido);
       return tarjeta;
     }));
     porId('estado-catalogo').textContent = coincidencias.length ? '' : 'No hay instrumentos que coincidan.';
