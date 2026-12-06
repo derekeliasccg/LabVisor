@@ -201,13 +201,13 @@ const iniciar = async () => {
       }
       if (!respuesta.ok) throw new Error(datos.mensaje || 'No se pudo analizar la foto.');
       if (datos.estado === 'identificado') {
-        const abrirFicha = botonGuia(datos.ficha, 'Volver a abrir la guía');
-        resultado.replaceChildren(contenidoFicha(datos.ficha), abrirFicha);
+        const ficha = datos.ficha;
+        const abrirFicha = botonGuia(ficha);
+        resultado.replaceChildren(contenidoFicha(ficha), abrirFicha);
         resultado.hidden = false;
-        estado.textContent = modoUsado + ' · ' + datos.ficha.nombre;
-        // Give the dialog a stable focus target to restore after analysis.
+        estado.textContent = modoUsado + ' · ' + ficha.nombre;
         abrirFicha.focus();
-        mostrarGuia(datos.ficha);
+        mostrarGuia(ficha);
       } else if (datos.estado === 'vista_previa') {
         estado.textContent = 'La foto llegó a la API local. El modo de vista previa no consulta Bedrock.';
       } else {
@@ -221,15 +221,16 @@ const iniciar = async () => {
   });
 
   function mostrarGuia(ficha) {
+    const fichaCatalogo = fichas.find((item) => item.instrumento_id === ficha.instrumento_id);
     porId('guia-titulo').textContent = ficha.nombre;
     porId('guia-categoria').textContent = ficha.categoria;
     const imagen = porId('guia-foto');
     imagen.hidden = !/^\d{2}$/.test(ficha.foto);
     if (!imagen.hidden) imagen.src = 'fotos/' + ficha.foto + '.jpg';
     const secciones = [
-      ['Usos habituales', ficha.uso],
-      ['Cómo se usa', ficha.como_se_usa],
-      ['Qué debes saber', ficha.detalle_estudiante],
+      ['Usos habituales', fichaCatalogo?.uso || ficha.uso],
+      ['Cómo se usa', fichaCatalogo?.como_se_usa || ficha.como_se_usa],
+      ['Qué debes saber', fichaCatalogo?.detalle_estudiante || ficha.detalle_estudiante],
     ];
     porId('guia-detalles').replaceChildren(...secciones.filter(([, texto]) => texto).map(([titulo, texto]) => {
       const seccion = document.createElement('section');
@@ -240,15 +241,17 @@ const iniciar = async () => {
       seccion.append(encabezado, parrafo);
       return seccion;
     }));
-    guia.showModal();
+    if (!guia.open) guia.showModal();
   }
 
-  function botonGuia(ficha, etiqueta) {
+  function botonGuia(ficha) {
     const boton = document.createElement('button');
     boton.type = 'button';
     boton.className = 'boton-guia';
-    boton.textContent = etiqueta;
-    boton.setAttribute('aria-label', etiqueta + ' de ' + ficha.nombre);
+    boton.textContent = 'Ver guía de uso';
+    boton.setAttribute('aria-label', 'Ver guía de uso de ' + ficha.nombre);
+    boton.setAttribute('aria-haspopup', 'dialog');
+    boton.setAttribute('aria-controls', 'guia');
     boton.addEventListener('click', () => mostrarGuia(ficha));
     return boton;
   }
@@ -281,7 +284,7 @@ const iniciar = async () => {
         tarjeta.append(img);
       }
       const contenido = contenidoFicha(ficha);
-      contenido.append(botonGuia(ficha, 'Ver guía'));
+      contenido.append(botonGuia(ficha));
       tarjeta.append(contenido);
       return tarjeta;
     }));
