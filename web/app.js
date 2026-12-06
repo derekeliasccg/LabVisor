@@ -210,8 +210,10 @@ const iniciar = async () => {
         mostrarGuia(ficha);
       } else if (datos.estado === 'vista_previa') {
         estado.textContent = 'La foto llegó a la API local. El modo de vista previa no consulta Bedrock.';
+      } else if (datos.estado === 'no_identificado') {
+        estado.textContent = 'No pudimos identificar un instrumento del catálogo en esta foto. Por favor, sube o toma otra foto con un solo instrumento, bien iluminado y centrado.';
       } else {
-        estado.textContent = modoUsado + ' · Instrumento no identificado. Prueba otra foto o consulta el catálogo.';
+        throw new Error('No se recibió un resultado de análisis. Vuelve a intentarlo.');
       }
     } catch (error) {
       if (foto === seleccion) estado.textContent = error.message;
