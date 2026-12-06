@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LabVisor | Instrumentos de laboratorio</title>
-  <link rel="stylesheet" href="estilo.css?v=2">
+  <link rel="stylesheet" href="estilo.css?v=3">
   <script src="config.js" defer></script>
   <script src="app.js?v=2" defer></script>
 </head>
 <body>
   <header>
     <div class="ancho barra">
-      <a class="marca" href="#inicio">LabVisor</a>
+      <a class="marca" href="#inicio"><span class="marca-icono" aria-hidden="true"></span>LabVisor</a>
       <nav aria-label="Navegación principal">
         <a href="#escaner">Escáner</a>
         <a href="#catalogo">Catálogo</a>
@@ -21,9 +21,9 @@
   </header>
   <main id="inicio" class="ancho">
     <section class="principal" id="escaner">
-      <div>
-        <h1>Tu guía visual de <em>laboratorio</em></h1>
-        <p class="intro">Escanea un instrumento para descubrir para qué sirve, cómo se usa y qué tener en cuenta en tu práctica.</p>
+      <div class="presentacion">
+        <h1>Identifica instrumentos <em>de laboratorio.</em></h1>
+        <p class="intro">Toma una foto y descubre para qué sirve el instrumento, cómo se usa y qué tener en cuenta en tu práctica.</p>
         <a class="enlace-catalogo" href="#catalogo">Explorar el catálogo <span aria-hidden="true">↓</span></a>
       </div>
       <div class="panel">
@@ -36,7 +36,11 @@
           </select>
         </label>
         <div class="visor">
-          <p id="indicacion">Selecciona una foto JPEG o PNG.</p>
+          <div id="indicacion">
+            <span class="icono-visor" aria-hidden="true"></span>
+            <p>Añade una foto del instrumento</p>
+            <small>JPEG o PNG · hasta 20 MiB</small>
+          </div>
           <img id="vista" alt="Foto seleccionada para análisis" hidden>
           <video id="camara" muted playsinline autoplay hidden></video>
         </div>
@@ -45,7 +49,7 @@
           <input id="archivo" type="file" accept="image/jpeg,image/png" class="visual-oculto">
           <button type="button" id="abrir-camara">Usar cámara</button>
           <button type="button" id="capturar" hidden>Tomar foto</button>
-          <button type="button" id="analizar" disabled>Analizar</button>
+          <button type="button" id="analizar" disabled>Analizar foto <span aria-hidden="true">→</span></button>
         </div>
         <p id="estado" role="status"></p>
         <article id="resultado" hidden></article>
@@ -54,7 +58,7 @@
     <section id="catalogo" class="catalogo">
       <div class="cabecera-catalogo">
         <h2>Catálogo de instrumentos</h2>
-        <label>Buscar por nombre <input id="buscar" type="search" placeholder="Ej. matraz"></label>
+        <label>Buscar instrumento <input id="buscar" type="search" placeholder="Ej. matraz"></label>
       </div>
       <p id="estado-catalogo" role="status"></p>
       <div id="fichas" class="fichas"></div>
