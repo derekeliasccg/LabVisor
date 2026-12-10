@@ -88,7 +88,7 @@ button:not(:disabled):hover, .boton:hover { box-shadow: inset 0 0 0 1px currentC
 #analizar { grid-column: 1 / -1; justify-content: space-between; border-color: var(--green); background: var(--lime); color: var(--ink); }
 #analizar:disabled { border-color: #e2e9df; background: #eaf0e7; color: #516259; cursor: default; }
 :focus-visible, .boton:has(+input:focus-visible) { outline: 2px solid #508866; outline-offset: 3px; }
-.principal a:focus-visible, #guia :focus-visible { outline-color: #bba3f5; }
+.principal a:focus-visible, .dialogo :focus-visible { outline-color: #bba3f5; }
 .visual-oculto { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
 #estado:empty, #estado-catalogo:empty { display: none; }
 #estado, #estado-catalogo { margin: 12px 0 0; color: var(--muted); font-size: .9rem; }
@@ -111,7 +111,7 @@ button:not(:disabled):hover, .boton:hover { box-shadow: inset 0 0 0 1px currentC
 .ficha p:last-of-type { margin-bottom: 9px; }
 .boton-guia { align-self: flex-start; border-color: #ddcef3; background: #f0e7fa; color: #462776; }
 .ficha .boton-guia { margin-top: auto; }
-#guia {
+.dialogo {
   position: fixed;
   width: min(660px, calc(100% - 24px));
   max-height: calc(100dvh - 24px);
@@ -122,9 +122,12 @@ button:not(:disabled):hover, .boton:hover { box-shadow: inset 0 0 0 1px currentC
   color: #291b3e;
   box-shadow: 0 24px 80px #23173560;
 }
-#guia::backdrop { background: #231735b8; }
-.cerrar-guia { position: absolute; top: 12px; right: 12px; margin: 0; }
-.cerrar-guia button { width: 44px; height: 44px; padding: 0; border-color: #e0cfff; border-radius: 50%; background: #f5edff; color: #452874; font-size: 1.5rem; }
+.dialogo::backdrop { background: #231735b8; }
+.cerrar-dialogo { position: absolute; top: 12px; right: 12px; margin: 0; }
+.cerrar-dialogo button { width: 44px; height: 44px; padding: 0; border-color: #e0cfff; border-radius: 50%; background: #f5edff; color: #452874; font-size: 1.5rem; }
+#aviso-analisis { width: min(480px, calc(100% - 24px)); padding: 24px; }
+#aviso-analisis h2 { margin: 0 40px 12px 0; font-size: 1.25rem; }
+#aviso-analisis p { margin: 0; }
 .guia-cabecera { display: flex; align-items: center; gap: 18px; padding: 24px 66px 24px 24px; background: var(--violet); color: #fff; }
 .guia-cabecera img { flex: 0 0 auto; width: 94px; height: 94px; border-radius: 14px; background: #fff; object-fit: contain; }
 .guia-cabecera h2 { margin: 0; font-size: clamp(1.4rem, 5vw, 2.45rem); line-height: 1.08; }

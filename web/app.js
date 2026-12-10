@@ -12,6 +12,7 @@ const iniciar = async () => {
   const resultado = porId('resultado');
   const buscar = porId('buscar');
   const guia = porId('guia');
+  const avisoAnalisis = porId('aviso-analisis');
   const redirectUri = location.origin + '/';
   let foto;
   let revisionFoto = 0;
@@ -173,6 +174,7 @@ const iniciar = async () => {
     lienzo.toBlob((imagen) => void prepararFoto(imagen), 'image/jpeg', 0.85);
   });
   window.addEventListener('pagehide', cerrarCamara);
+  avisoAnalisis.addEventListener('close', () => analizar.focus());
 
   analizar.addEventListener('click', async () => {
     if (config.cognito && !token) {
@@ -211,7 +213,8 @@ const iniciar = async () => {
       } else if (datos.estado === 'vista_previa') {
         estado.textContent = 'La foto llegó a la API local. El modo de vista previa no consulta Bedrock.';
       } else if (datos.estado === 'no_identificado') {
-        estado.textContent = 'No pudimos identificar un instrumento del catálogo en esta foto. Por favor, sube o toma otra foto con un solo instrumento, bien iluminado y centrado.';
+        estado.textContent = '';
+        avisoAnalisis.showModal();
       } else {
         throw new Error('No se recibió un resultado de análisis. Vuelve a intentarlo.');
       }

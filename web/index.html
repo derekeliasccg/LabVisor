@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LabVisor | Instrumentos de laboratorio</title>
-  <link rel="stylesheet" href="estilo.css?v=3">
+  <link rel="stylesheet" href="estilo.css?v=4">
   <script src="config.js" defer></script>
-  <script src="app.js?v=3" defer></script>
+  <script src="app.js?v=4" defer></script>
 </head>
 <body>
   <header>
@@ -64,8 +64,15 @@
       <div id="fichas" class="fichas"></div>
     </section>
   </main>
-  <dialog id="guia" aria-labelledby="guia-titulo">
-    <form method="dialog" class="cerrar-guia">
+  <dialog id="aviso-analisis" class="dialogo" aria-labelledby="aviso-analisis-titulo" aria-describedby="aviso-analisis-mensaje">
+    <form method="dialog" class="cerrar-dialogo">
+      <button type="submit" aria-label="Cerrar aviso" autofocus>×</button>
+    </form>
+    <h2 id="aviso-analisis-titulo">Instrumento no identificado</h2>
+    <p id="aviso-analisis-mensaje">No pudimos identificar un instrumento del catálogo en esta foto. Por favor, sube o toma otra foto con un solo instrumento, bien iluminado y centrado.</p>
+  </dialog>
+  <dialog id="guia" class="dialogo" aria-labelledby="guia-titulo">
+    <form method="dialog" class="cerrar-dialogo">
       <button type="submit" aria-label="Cerrar guía" autofocus>×</button>
     </form>
     <div class="guia-cabecera">
